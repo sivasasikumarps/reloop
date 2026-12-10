@@ -1,0 +1,479 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ReLoop Resale Shop</title>
+<meta name="claude:search" content="An online store website for a small reseller. It opens on a home screen, then a grid of products with price, MRP and discount, each with Add to cart, Buy now and Ask on WhatsApp buttons. Customers fill in their delivery details at checkout and the order is sent to the shop owner on WhatsApp. Similar to a WhatsApp shop or a Meesho reseller catalogue.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-width home screen on top, then a product grid, then how ordering works; cart and checkout slide in from the right. */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17251f;
+  --muted: #5d6b64;
+  --line: #dbe2dc;
+  --brand: #1f6b4f;
+  --brand-ink: #ffffff;
+  --accent: #f2b33d;
+  --tile: #e4ebe5;
+  --wa: #1c8f4e;
+  --danger: #b3471f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101714; --surface: #18221d; --ink: #e8efe9; --muted: #9aa9a1;
+    --line: #2a3832; --brand: #3fae83; --brand-ink: #0c1411; --accent: #f2b33d;
+    --tile: #22302a; --wa: #3fbf73; --danger: #f08a5d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101714; --surface: #18221d; --ink: #e8efe9; --muted: #9aa9a1;
+  --line: #2a3832; --brand: #3fae83; --brand-ink: #0c1411; --accent: #f2b33d;
+  --tile: #22302a; --wa: #3fbf73; --danger: #f08a5d; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Top bar ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--ink); text-decoration: none; }
+.logo span { color: var(--brand); }
+.cart-btn { display: flex; align-items: center; gap: 8px; background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 600; }
+.cart-btn .count { background: var(--accent); color: #17251f; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px; }
+
+/* ---------- Home screen ---------- */
+.hero { background: var(--brand); color: var(--brand-ink); }
+.hero .wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; padding-block: 56px 64px; }
+.hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; opacity: .85; }
+.hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.02; font-weight: 800; margin: 12px 0 16px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { max-width: 46ch; font-size: 17px; opacity: .92; margin: 0 0 24px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-light { background: var(--accent); color: #17251f; border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 600; text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--brand-ink); border: 1.5px solid currentColor; border-radius: 10px; padding: 12px 22px; font-weight: 600; text-decoration: none; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { border-top: 2px solid var(--accent); padding-top: 10px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 24px; }
+.stat small { opacity: .85; }
+.scroll-hint { display: block; text-align: center; padding-bottom: 20px; font-size: 13px; opacity: .8; color: inherit; text-decoration: none; }
+
+/* ---------- Products ---------- */
+.shop .wrap { padding-block: 48px 64px; }
+.shop-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.shop-head h2 { font-size: 32px; }
+.shop-head p { margin: 4px 0 0; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.thumb { aspect-ratio: 4 / 3; max-width: 100%; background: var(--tile); display: grid; place-items: center; position: relative; color: var(--brand); }
+.thumb svg { width: 42%; height: auto; }
+.badge { position: absolute; top: 10px; left: 10px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); }
+.off { position: absolute; top: 10px; right: 10px; background: var(--accent); color: #17251f; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { font-size: 18px; font-weight: 700; }
+.meta { color: var(--muted); font-size: 13px; }
+.price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; padding-top: 6px; font-variant-numeric: tabular-nums; }
+.price { font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+.mrp { color: var(--muted); text-decoration: line-through; font-size: 13px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn-cart { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); border-radius: 9px; padding: 9px 8px; font-weight: 600; }
+.btn-cart.added { background: var(--tile); }
+.btn-buy { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 9px; padding: 9px 8px; font-weight: 600; }
+.ask { grid-column: 1 / -1; text-align: center; font-size: 13px; font-weight: 600; color: var(--wa); text-decoration: none; padding: 4px; }
+
+/* ---------- How ordering works ---------- */
+.band { background: var(--surface); border-block: 1px solid var(--line); }
+.band .wrap { padding-block: 56px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+.band h2 { font-size: 32px; }
+.band .lead { color: var(--muted); margin: 6px 0 0; max-width: 52ch; }
+.steps { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-direction: column; gap: 18px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+.steps li::before { counter-increment: s; content: counter(s); width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 700; font-family: var(--font-display); }
+.steps b { display: block; font-size: 16px; }
+.steps span { color: var(--muted); font-size: 14px; }
+.contact-card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.contact-card h3 { font-size: 22px; }
+.phone { font-family: var(--font-display); font-size: 24px; font-weight: 700; user-select: all; font-variant-numeric: tabular-nums; }
+
+footer { color: var(--muted); font-size: 13px; }
+footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+/* ---------- Cart drawer & checkout ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(10, 20, 15, .45); z-index: 20; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); z-index: 21;
+  background: var(--surface); display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) 18px;
+}
+.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.drawer-head h2 { font-size: 22px; }
+.icon-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; width: 34px; height: 34px; font-size: 18px; line-height: 1; }
+.items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.line { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.line .mini { width: 56px; height: 56px; border-radius: 8px; background: var(--tile); display: grid; place-items: center; color: var(--brand); }
+.line .mini svg { width: 60%; }
+.line b { display: block; font-size: 14px; }
+.qty { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.qty button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.remove { background: none; border: 0; color: var(--danger); font-size: 13px; padding: 0; }
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+.total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; padding: 14px 0; font-variant-numeric: tabular-nums; }
+.btn-wide { display: block; width: 100%; text-align: center; text-decoration: none; background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 10px; padding: 13px; font-weight: 600; }
+.btn-wide:disabled { opacity: .45; cursor: not-allowed; }
+.btn-wa { background: var(--wa); color: #fff; }
+
+.form { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; }
+.form label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+.form input, .form select, .form textarea { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.form textarea { resize: vertical; min-height: 70px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.summary { background: var(--bg); border-radius: 10px; padding: 12px; font-size: 14px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 2px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+.done { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 26px; }
+.msg { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 13px; user-select: all; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 30; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .hero .wrap, .band .wrap { grid-template-columns: 1fr; padding-block: 40px 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { animation: slide .25s ease-out; }
+  @keyframes slide { from { transform: translateX(40px); opacity: .6; } }
+}
+</style>
+
+<!-- ===== TOP BAR ===== -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="#home" class="logo">Re<span>Loop</span></a>
+    <button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span class="count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<!-- ===== HOME SCREEN ===== -->
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Trending products · Cash on delivery</div>
+      <h1>Everything you love, <em>for less.</em></h1>
+      <p>Clothes, footwear, gadgets and accessories at prices well below MRP. Pick what you like, send your order in one tap, and pay when it arrives.</p>
+      <div class="hero-actions">
+        <a href="#shop" class="btn-light">Shop now</a>
+        <a href="#" class="btn-ghost" id="heroWa" target="_blank" rel="noopener">Message us</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>Up to 70%</b><small>off MRP</small></div>
+      <div class="stat"><b>COD</b><small>pay on delivery</small></div>
+      <div class="stat"><b>Home</b><small>delivery across India</small></div>
+    </div>
+  </div>
+  <a href="#shop" class="scroll-hint">Scroll down to see products ↓</a>
+</section>
+
+<!-- ===== PRODUCTS ===== -->
+<main class="shop" id="shop">
+  <div class="wrap">
+    <div class="shop-head">
+      <div>
+        <h2>Our products</h2>
+        <p>Tap Buy now to order, or ask us anything on WhatsApp.</p>
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- ===== HOW ORDERING WORKS ===== -->
+<section class="band" id="how">
+  <div class="wrap">
+    <div>
+      <h2>How to order</h2>
+      <p class="lead">Ordering takes about a minute. No account needed.</p>
+      <ol class="steps">
+        <li><div><b>Choose your products</b><span>Add items to your cart, or tap Buy now on one item.</span></div></li>
+        <li><div><b>Fill in your delivery details</b><span>Name, phone number and full address with PIN code.</span></div></li>
+        <li><div><b>Send the order on WhatsApp</b><span>Your order details are sent to us in one tap. We confirm the price and delivery date.</span></div></li>
+        <li><div><b>Pay when it arrives</b><span>Pay cash on delivery, or by UPI if you prefer.</span></div></li>
+      </ol>
+    </div>
+    <div class="contact-card">
+      <h3>Questions? Message us</h3>
+      <p class="meta">Ask about sizes, colours, more photos or delivery time.</p>
+      <div class="phone" id="phoneText"></div>
+      <a href="#" class="btn-wide btn-wa" id="contactWa" target="_blank" rel="noopener">Chat on WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© ReLoop</span>
+    <span>Orders are confirmed on WhatsApp</span>
+  </div>
+</footer>
+
+<!-- ===== CART / CHECKOUT PANEL ===== -->
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Cart"></aside>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- 1. YOUR SHOP SETTINGS ----------
+// Put YOUR WhatsApp number here: country code + number, no spaces or "+".
+const STORE_WHATSAPP = "919876543210";
+const STORE_NAME = "ReLoop";
+
+// ---------- 2. PRODUCT DATA ----------
+// Each product is one object. Copy a line to add a new product.
+const products = [
+  { id: 1, name: "Denim Trucker Jacket", category: "Clothing",    tag: "Bestseller",  size: "Size M",   price: 799,  mrp: 2499, icon: "jacket" },
+  { id: 2, name: "Running Shoes",        category: "Footwear",    tag: "New arrival", size: "UK 9",     price: 1199, mrp: 3999, icon: "shoe" },
+  { id: 3, name: "Bluetooth Speaker",    category: "Electronics", tag: "Bestseller",  size: "10W",      price: 649,  mrp: 1999, icon: "speaker" },
+  { id: 4, name: "Leather Sling Bag",    category: "Accessories", tag: "Trending",    size: "Brown",    price: 1499, mrp: 3499, icon: "bag" },
+  { id: 5, name: "Analog Wrist Watch",   category: "Accessories", tag: "New arrival", size: "Steel",    price: 899,  mrp: 2999, icon: "watch" },
+  { id: 6, name: "Wireless Headphones",  category: "Electronics", tag: "Trending",    size: "Over-ear", price: 1799, mrp: 4999, icon: "headphones" },
+  { id: 7, name: "Cotton Kurta",         category: "Clothing",    tag: "Bestseller",  size: "Size L",   price: 449,  mrp: 1299, icon: "jacket" },
+  { id: 8, name: "Canvas Sneakers",      category: "Footwear",    tag: "New arrival", size: "UK 8",     price: 549,  mrp: 1799, icon: "shoe" }
+];
+
+// Simple line drawings used as product pictures (swap for real photos later).
+const icons = {
+  jacket: '<path d="M30 14l-14 8v54h18V40v36h32V40v36h18V22L70 14l-8 10H38z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M50 24v52" stroke="currentColor" stroke-width="3"/>',
+  shoe: '<path d="M8 62V40l20 2 14 14 40 6c8 1 10 6 10 10v4H8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M8 68h84" stroke="currentColor" stroke-width="4"/>',
+  speaker: '<rect x="26" y="10" width="48" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="60" r="14" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="28" r="6" fill="currentColor"/>',
+  bag: '<rect x="14" y="34" width="72" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M34 34c0-14 6-20 16-20s16 6 16 20" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 52h72" stroke="currentColor" stroke-width="3"/>',
+  watch: '<rect x="38" y="6" width="24" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><rect x="38" y="74" width="24" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 36v14l9 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+  headphones: '<path d="M18 62V50a32 32 0 0164 0v12" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="58" width="16" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><rect x="72" y="58" width="16" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="4"/>'
+};
+const svg = key => `<svg viewBox="0 0 100 100" aria-hidden="true">${icons[key]}</svg>`;
+const rupees = n => "₹" + n.toLocaleString("en-IN");
+const waLink = text => `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+
+// ---------- 3. CART (saved in the browser so it survives a refresh) ----------
+let cart = {};   // looks like { productId: quantity }
+try { cart = JSON.parse(localStorage.getItem("reloop-cart")) || {}; } catch (e) { cart = {}; }
+function saveCart() { try { localStorage.setItem("reloop-cart", JSON.stringify(cart)); } catch (e) {} }
+
+function cartItems() {
+  return Object.entries(cart)
+    .map(([id, qty]) => ({ ...products.find(p => p.id == id), qty }))
+    .filter(item => item.name);
+}
+const totalOf = items => items.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart(); updateCount(); renderProducts();
+  showToast(products.find(p => p.id === id).name + " added to cart");
+}
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  saveCart(); updateCount(); renderProducts(); renderCart();
+}
+function updateCount() {
+  document.getElementById("cartCount").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+}
+
+// ---------- 4. SHOW PRODUCTS ----------
+let activeFilter = "All";
+const categories = ["All", ...new Set(products.map(p => p.category))];
+
+function renderFilters() {
+  document.getElementById("filters").innerHTML = categories.map(c =>
+    `<button class="chip" aria-pressed="${c === activeFilter}" data-cat="${c}">${c}</button>`).join("");
+}
+
+function renderProducts() {
+  const list = products.filter(p => activeFilter === "All" || p.category === activeFilter);
+  document.getElementById("grid").innerHTML = list.map(p => {
+    const off = Math.round((1 - p.price / p.mrp) * 100);
+    const inCart = cart[p.id];
+    const ask = `Hi ${STORE_NAME}, I'm interested in the ${p.name} (${p.size}, ${rupees(p.price)}). Is it available?`;
+    return `
+      <article class="card">
+        <div class="thumb">${svg(p.icon)}
+          <span class="badge">${p.tag}</span>
+          <span class="off">${off}% off</span>
+        </div>
+        <div class="card-body">
+          <h3>${p.name}</h3>
+          <div class="meta">${p.category} · ${p.size}</div>
+          <div class="price-row">
+            <span class="price">${rupees(p.price)}</span>
+            <span class="mrp">${rupees(p.mrp)}</span>
+          </div>
+          <div class="actions">
+            <button class="btn-cart ${inCart ? "added" : ""}" data-add="${p.id}">${inCart ? "In cart (" + inCart + ")" : "Add to cart"}</button>
+            <button class="btn-buy" data-buy="${p.id}">Buy now</button>
+            <a class="ask" href="${waLink(ask)}" target="_blank" rel="noopener">Ask about this on WhatsApp</a>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+// ---------- 5. CART DRAWER ----------
+const drawer = document.getElementById("drawer");
+const overlay = document.getElementById("overlay");
+function openDrawer() { drawer.hidden = false; overlay.hidden = false; }
+function closeDrawer() { drawer.hidden = true; overlay.hidden = true; }
+
+function renderCart() {
+  const items = cartItems();
+  drawer.innerHTML = `
+    <div class="drawer-head"><h2>Your cart</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+    <div class="items">
+      ${items.length === 0 ? '<p class="empty">Your cart is empty.<br>Add something you like.</p>' :
+        items.map(i => `
+          <div class="line">
+            <div class="mini">${svg(i.icon)}</div>
+            <div><b>${i.name}</b>
+              <div class="qty">
+                <button data-qty="${i.id}" data-d="-1" aria-label="Decrease">−</button>
+                <span>${i.qty}</span>
+                <button data-qty="${i.id}" data-d="1" aria-label="Increase">+</button>
+              </div>
+              <button class="remove" data-qty="${i.id}" data-d="-${i.qty}">Remove</button>
+            </div>
+            <strong>${rupees(i.price * i.qty)}</strong>
+          </div>`).join("")}
+    </div>
+    <div class="total-row"><span>Total</span><span>${rupees(totalOf(items))}</span></div>
+    <button class="btn-wide" data-checkout ${items.length ? "" : "disabled"}>Checkout</button>`;
+}
+
+// ---------- 6. CHECKOUT: customer fills in order details ----------
+let checkoutItems = [];
+
+function renderCheckout(items, fromCart) {
+  checkoutItems = items;
+  drawer.innerHTML = `
+    <div class="drawer-head"><h2>Order details</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+    <form class="form" id="checkoutForm" data-fromcart="${fromCart}">
+      <div class="summary">
+        ${items.map(i => `<div><span>${i.name} × ${i.qty}</span><span>${rupees(i.price * i.qty)}</span></div>`).join("")}
+        <div style="font-weight:700;margin-top:6px"><span>Total</span><span>${rupees(totalOf(items))}</span></div>
+      </div>
+      <label>Full name <input id="name" required autocomplete="name" placeholder="Priya Sharma"></label>
+      <label>Phone number <input id="phone" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel" placeholder="10-digit mobile number"></label>
+      <label>Address <textarea id="address" required autocomplete="street-address" placeholder="House no., street, area, landmark"></textarea></label>
+      <div class="two">
+        <label>City <input id="city" required placeholder="Jaipur"></label>
+        <label>PIN code <input id="pin" required inputmode="numeric" pattern="[0-9]{6}" placeholder="6 digits"></label>
+      </div>
+      <label>Size, colour or note (optional) <input id="note" placeholder="e.g. Size L, black colour"></label>
+      <label>Payment
+        <select id="payment"><option>Cash on delivery</option><option>UPI</option></select>
+      </label>
+      <button class="btn-wide" type="submit">Continue</button>
+    </form>`;
+  openDrawer();
+}
+
+// Builds the order message that is sent to you on WhatsApp
+function orderMessage(d) {
+  const lines = checkoutItems.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ${rupees(i.price * i.qty)}`).join("\n");
+  return `NEW ORDER – ${STORE_NAME}\n\n${lines}\nTotal: ${rupees(totalOf(checkoutItems))}\n\n` +
+    `Name: ${d.name}\nPhone: ${d.phone}\nAddress: ${d.address}, ${d.city} – ${d.pin}\n` +
+    (d.note ? `Note: ${d.note}\n` : "") + `Payment: ${d.payment}`;
+}
+
+function renderSend(d) {
+  const msg = orderMessage(d);
+  drawer.innerHTML = `
+    <div class="drawer-head"><h2>Send your order</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+    <div class="done">
+      <div class="tick">✓</div>
+      <h3>Almost done, ${d.name.split(" ")[0]}!</h3>
+      <p class="meta">Tap the button below to send this order to us on WhatsApp. We'll reply to confirm it and share the delivery date.</p>
+      <div class="msg" id="msg"></div>
+      <a class="btn-wide btn-wa" href="${waLink(msg)}" target="_blank" rel="noopener" data-sent>Send order on WhatsApp</a>
+      <p class="note">If WhatsApp doesn't open, copy the message above and send it to <b>+${STORE_WHATSAPP}</b>.</p>
+      <button class="btn-wide" data-copy style="background:transparent;color:var(--brand);border:1.5px solid var(--brand)">Copy order details</button>
+    </div>`;
+  document.getElementById("msg").textContent = msg;
+}
+
+function copyMsg(btn) {
+  const el = document.getElementById("msg");
+  const fallback = () => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    showToast("Order selected. Use your device's Copy.");
+  };
+  try {
+    navigator.clipboard.writeText(el.textContent).then(() => {
+      btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy order details", 1500);
+    }, fallback);
+  } catch (e) { fallback(); }
+}
+
+// ---------- 7. BUTTON CLICKS ----------
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-sent]") && checkoutFromCart) {
+    cart = {}; saveCart(); updateCount(); renderProducts();   // empty the cart once the order is sent
+  }
+  const t = e.target.closest("button, .overlay");
+  if (!t) return;
+  if (t.dataset.cat)   { activeFilter = t.dataset.cat; renderFilters(); renderProducts(); }
+  if (t.dataset.add)   addToCart(Number(t.dataset.add));
+  if (t.dataset.buy)   renderCheckout([{ ...products.find(p => p.id == t.dataset.buy), qty: 1 }], false);
+  if (t.dataset.qty)   changeQty(Number(t.dataset.qty), Number(t.dataset.d));
+  if ("checkout" in t.dataset) renderCheckout(cartItems(), true);
+  if ("copy" in t.dataset) copyMsg(t);
+  if ("close" in t.dataset || t === overlay) closeDrawer();
+  if (t.id === "openCart") { renderCart(); openDrawer(); }
+});
+
+let checkoutFromCart = false;
+document.addEventListener("submit", e => {
+  if (e.target.id !== "checkoutForm") return;
+  e.preventDefault();
+  checkoutFromCart = e.target.dataset.fromcart === "true";
+  const v = id => document.getElementById(id).value.trim();
+  renderSend({ name: v("name"), phone: v("phone"), address: v("address"), city: v("city"), pin: v("pin"), note: v("note"), payment: v("payment") });
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.hidden = true, 1800);
+}
+
+// ---------- START ----------
+const hello = `Hi ${STORE_NAME}, I saw your products and have a question.`;
+document.getElementById("heroWa").href = waLink(hello);
+document.getElementById("contactWa").href = waLink(hello);
+document.getElementById("phoneText").textContent = "+" + STORE_WHATSAPP.replace(/^91/, "91 ");
+renderFilters();
+renderProducts();
+updateCount();
+</script>
+
+</body></html>
